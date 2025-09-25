@@ -17,7 +17,11 @@ namespace Main
             var options = new DbContextOptionsBuilder<AppDbContext>()
                                     .UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))
                                     .Options;
-            var context = new AppDbContext(options);
+
+            AppDbContext? context = new FactoryApp(options).CreateInstance("dbconection") as AppDbContext;
+            IUserService? service = new FactoryApp(context).CreateInstance("userservice") as IUserService;
+            IUserController? controller = new FactoryApp(service).CreateInstance("usercontroller") as IUserController;
+            
             context.Database.EnsureCreated();
 
             IUserService userService = new UserService(context);
